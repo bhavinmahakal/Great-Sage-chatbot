@@ -1,0 +1,576 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Great Sage</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,600;1,500;1,600&family=Quicksand:wght@400;500;600;700&display=swap');
+
+  :root {
+    --cream: #fbf5ef;
+    --rose: #dba9a3;
+    --rose-deep: #c48a86;
+    --sage: #9caf88;
+    --sage-deep: #7d9468;
+    --lavender: #cdbfe0;
+    --gold: #e8c468;
+    --ink: #4a3f42;
+    --shadow: rgba(180, 140, 130, 0.25);
+  }
+
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+
+  body {
+    margin: 0;
+    min-height: 100vh;
+    width: 100%;
+    background: linear-gradient(160deg, #fdf0ec 0%, #f7ecf3 35%, #eef2e6 70%, #fdf5ee 100%);
+    font-family: 'Quicksand', sans-serif;
+    color: var(--ink);
+    display: flex;
+    justify-content: center;
+    align-items: flex-start;
+    padding: 28px 16px 90px;
+    position: relative;
+    overflow-x: hidden;
+  }
+
+  .bg-bloom {
+    position: fixed;
+    border-radius: 50%;
+    filter: blur(50px);
+    opacity: 0.35;
+    z-index: 0;
+    pointer-events: none;
+  }
+  .bg-bloom.b1 { width: 260px; height: 260px; background: var(--rose); top: -60px; left: -80px; }
+  .bg-bloom.b2 { width: 220px; height: 220px; background: var(--lavender); top: 40%; right: -90px; }
+  .bg-bloom.b3 { width: 240px; height: 240px; background: var(--sage); bottom: -70px; left: -60px; }
+  .bg-bloom.b4 { width: 160px; height: 160px; background: var(--gold); bottom: 10%; right: -40px; opacity: 0.25; }
+
+  .petal {
+    position: fixed;
+    top: -40px;
+    opacity: 0.7;
+    animation: fall linear infinite;
+    pointer-events: none;
+    z-index: 0;
+  }
+  @keyframes fall {
+    to { transform: translateY(110vh) rotate(360deg); opacity: 0; }
+  }
+
+  .card {
+    width: 100%;
+    max-width: 440px;
+    background: rgba(255, 253, 250, 0.88);
+    backdrop-filter: blur(6px);
+    border-radius: 28px;
+    box-shadow: 0 25px 60px var(--shadow), 0 0 0 1px rgba(219,169,163,0.35) inset;
+    padding: 36px 24px 28px;
+    position: relative;
+    z-index: 1;
+  }
+
+  .corner-flower {
+    position: absolute;
+    width: 54px;
+    height: 54px;
+    opacity: 0.9;
+  }
+  .corner-flower.tl { top: -14px; left: -14px; transform: rotate(-15deg); }
+  .corner-flower.br { bottom: -14px; right: -14px; transform: rotate(165deg); }
+
+  .vine {
+    display: block;
+    width: 100%;
+    height: 22px;
+    margin: 4px 0 18px;
+    opacity: 0.6;
+  }
+
+  header { text-align: center; margin-bottom: 20px; }
+  .wreath { font-size: 34px; margin-bottom: 6px; }
+
+  h1 {
+    font-family: 'Playfair Display', serif;
+    font-weight: 600;
+    font-style: italic;
+    font-size: 30px;
+    margin: 0;
+    background: linear-gradient(90deg, var(--rose-deep), var(--sage-deep));
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+
+  .subtitle {
+    font-size: 13.5px;
+    color: #8a7a80;
+    margin-top: 6px;
+    letter-spacing: 0.3px;
+  }
+
+  .section-label {
+    font-family: 'Playfair Display', serif;
+    font-style: italic;
+    font-size: 13px;
+    color: var(--rose-deep);
+    margin: 18px 0 8px 4px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .menu {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-bottom: 6px;
+  }
+
+  .menu button {
+    font-family: 'Quicksand', sans-serif;
+    font-weight: 600;
+    font-size: 12.5px;
+    letter-spacing: 0.2px;
+    background: linear-gradient(135deg, #fdf3ef, #f7e8f0);
+    border: 1px solid rgba(219,169,163,0.5);
+    color: var(--ink);
+    padding: 13px 6px;
+    border-radius: 16px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+  }
+
+  .menu button.wide { grid-column: span 2; flex-direction: row; justify-content: center; }
+  .menu button .emoji { font-size: 19px; }
+
+  .menu button:hover {
+    background: linear-gradient(135deg, var(--rose), var(--lavender));
+    color: #fff;
+    transform: translateY(-2px);
+    box-shadow: 0 8px 18px var(--shadow);
+  }
+
+  .menu button.special {
+    background: linear-gradient(135deg, #f3e3d8, #f7d9e3);
+    border: 1px solid rgba(232,196,104,0.6);
+  }
+
+  #response-area {
+    min-height: 90px;
+    background: linear-gradient(135deg, #fff8f4, #f5f0f7);
+    border: 1.5px dashed var(--rose);
+    border-radius: 20px;
+    padding: 18px;
+    font-size: 15.5px;
+    line-height: 1.65;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    color: #5a4a4e;
+    font-family: 'Playfair Display', serif;
+    font-style: italic;
+    margin-top: 16px;
+  }
+
+  #response-area.placeholder { color: #b09aa0; }
+
+  .panel { display: none; margin-top: 16px; animation: fadeIn 0.3s ease; }
+  .panel.active { display: block; }
+
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(6px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .panel label {
+    display: block;
+    font-size: 13px;
+    margin-bottom: 6px;
+    color: #8a7a80;
+    font-weight: 600;
+  }
+
+  .panel select, .panel input, .panel textarea {
+    width: 100%;
+    font-family: 'Quicksand', sans-serif;
+    font-size: 15px;
+    padding: 12px;
+    margin-bottom: 10px;
+    border: 1.5px solid rgba(219,169,163,0.5);
+    border-radius: 14px;
+    background: #fffdfb;
+    color: var(--ink);
+    resize: none;
+  }
+
+  .panel .submit-btn {
+    width: 100%;
+    font-family: 'Quicksand', sans-serif;
+    font-weight: 600;
+    letter-spacing: 0.4px;
+    font-size: 14px;
+    padding: 12px;
+    background: linear-gradient(135deg, var(--sage), var(--sage-deep));
+    color: #fff;
+    border: none;
+    border-radius: 14px;
+    cursor: pointer;
+  }
+
+  .math-row { display: flex; gap: 8px; }
+  .math-row input { flex: 1; }
+
+  .quiz-q { margin-bottom: 12px; }
+  .quiz-q p { font-size: 13.5px; margin: 0 0 6px; color: #6a5a5e; font-weight: 600; }
+  .quiz-q .opts { display: flex; flex-direction: column; gap: 6px; }
+  .quiz-q label {
+    font-weight: 400 !important;
+    font-size: 13.5px !important;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    background: #fffdfb;
+    border: 1px solid rgba(219,169,163,0.35);
+    border-radius: 12px;
+    padding: 9px 10px;
+    cursor: pointer;
+  }
+
+  footer {
+    text-align: center;
+    margin-top: 22px;
+    font-size: 11px;
+    color: #b09aa0;
+    letter-spacing: 1px;
+    font-style: italic;
+  }
+</style>
+</head>
+<body>
+
+<div class="bg-bloom b1"></div>
+<div class="bg-bloom b2"></div>
+<div class="bg-bloom b3"></div>
+<div class="bg-bloom b4"></div>
+
+<svg width="0" height="0">
+  <defs>
+    <symbol id="flower-svg" viewBox="0 0 100 100">
+      <g fill="#dba9a3" opacity="0.9">
+        <ellipse cx="50" cy="30" rx="14" ry="20"/>
+        <ellipse cx="50" cy="70" rx="14" ry="20"/>
+        <ellipse cx="30" cy="50" rx="20" ry="14"/>
+        <ellipse cx="70" cy="50" rx="20" ry="14"/>
+      </g>
+      <circle cx="50" cy="50" r="10" fill="#e8c468"/>
+    </symbol>
+    <symbol id="vine-svg" viewBox="0 0 400 30">
+      <path d="M0 15 Q 40 0, 80 15 T 160 15 T 240 15 T 320 15 T 400 15"
+            stroke="#9caf88" stroke-width="2" fill="none" opacity="0.7"/>
+      <circle cx="40" cy="7" r="4" fill="#dba9a3"/>
+      <circle cx="120" cy="23" r="4" fill="#cdbfe0"/>
+      <circle cx="200" cy="7" r="4" fill="#dba9a3"/>
+      <circle cx="280" cy="23" r="4" fill="#e8c468"/>
+      <circle cx="360" cy="7" r="4" fill="#dba9a3"/>
+    </symbol>
+  </defs>
+</svg>
+
+<div class="card">
+  <svg class="corner-flower tl"><use href="#flower-svg"/></svg>
+  <svg class="corner-flower br"><use href="#flower-svg"/></svg>
+
+  <header>
+    <div class="wreath">&#127800;</div>
+    <h1>Great Sage</h1>
+    <div class="subtitle">a little garden of wisdom, just for you</div>
+  </header>
+
+  <svg class="vine"><use href="#vine-svg"/></svg>
+
+  <div class="section-label">&#127807; for a quiet moment</div>
+  <div class="menu">
+    <button class="special wide" onclick="askApnapan()"><span class="emoji">&#128153;</span>You Are Not Alone</button>
+  </div>
+
+  <div class="section-label">&#10024; everyday wisdom</div>
+  <div class="menu">
+    <button onclick="showPanel('mood')"><span class="emoji">&#127799;</span>Mood Check</button>
+    <button onclick="askFact()"><span class="emoji">&#128161;</span>Fun Fact</button>
+    <button onclick="askQuote()"><span class="emoji">&#127802;</span>Quote</button>
+    <button onclick="askAffirmation()"><span class="emoji">&#127775;</span>Affirmation</button>
+    <button onclick="showPanel('math')"><span class="emoji">&#127793;</span>Math Helper</button>
+    <button onclick="askJoke()"><span class="emoji">&#128144;</span>Tell a Joke</button>
+  </div>
+
+  <div class="section-label">&#128302; mystical corner</div>
+  <div class="menu">
+    <button onclick="askTarot()"><span class="emoji">&#127183;</span>Daily Tarot</button>
+    <button onclick="showPanel('horoscope')"><span class="emoji">&#10036;&#65039;</span>Horoscope</button>
+    <button onclick="showPanel('dream')"><span class="emoji">&#127770;</span>Dream Meaning</button>
+    <button onclick="askRiddle()"><span class="emoji">&#129504;</span>Riddle</button>
+    <button class="wide" onclick="showPanel('aura')"><span class="emoji">&#127752;</span>Discover Your Aura</button>
+  </div>
+
+  <div id="response-area" class="placeholder">
+    Pick a petal above, and the Sage will bloom an answer.
+  </div>
+
+  <div class="panel" id="panel-mood">
+    <label>How do you feel today?</label>
+    <select id="mood-select">
+      <option value="happy">Happy</option>
+      <option value="sad">Sad</option>
+      <option value="angry">Angry</option>
+      <option value="tired">Tired</option>
+      <option value="excited">Excited</option>
+      <option value="bored">Bored</option>
+      <option value="anxious">Anxious</option>
+      <option value="confused">Confused</option>
+    </select>
+    <button class="submit-btn" onclick="submitMood()">Reveal Guidance</button>
+  </div>
+
+  <div class="panel" id="panel-math">
+    <label>Choose your operation and numbers</label>
+    <div class="math-row">
+      <input type="number" id="num1" placeholder="First">
+      <select id="op" style="flex: 0 0 68px;">
+        <option value="+">+</option>
+        <option value="-">-</option>
+        <option value="*">&times;</option>
+        <option value="/">&divide;</option>
+      </select>
+      <input type="number" id="num2" placeholder="Second">
+    </div>
+    <button class="submit-btn" onclick="submitMath()">Calculate</button>
+  </div>
+
+  <div class="panel" id="panel-horoscope">
+    <label>Choose your sign</label>
+    <select id="sign-select">
+      <option value="aries">Aries</option>
+      <option value="taurus">Taurus</option>
+      <option value="gemini">Gemini</option>
+      <option value="cancer">Cancer</option>
+      <option value="leo">Leo</option>
+      <option value="virgo">Virgo</option>
+      <option value="libra">Libra</option>
+      <option value="scorpio">Scorpio</option>
+      <option value="sagittarius">Sagittarius</option>
+      <option value="capricorn">Capricorn</option>
+      <option value="aquarius">Aquarius</option>
+      <option value="pisces">Pisces</option>
+    </select>
+    <button class="submit-btn" onclick="submitHoroscope()">Reveal Horoscope</button>
+  </div>
+
+  <div class="panel" id="panel-dream">
+    <label>Describe your dream in a few words</label>
+    <textarea id="dream-text" rows="3" placeholder="e.g. I was falling from a tall building..."></textarea>
+    <button class="submit-btn" onclick="submitDream()">Interpret Dream</button>
+  </div>
+
+  <div class="panel" id="panel-aura">
+    <div class="quiz-q">
+      <p>1. A free evening feels best spent...</p>
+      <div class="opts">
+        <label><input type="radio" name="q1" value="a"> Lost in a book or your own thoughts</label>
+        <label><input type="radio" name="q1" value="b"> Helping someone with something</label>
+        <label><input type="radio" name="q1" value="c"> Sitting quietly, just observing</label>
+        <label><input type="radio" name="q1" value="d"> Talking deeply with someone close</label>
+      </div>
+    </div>
+    <div class="quiz-q">
+      <p>2. When upset, you usually...</p>
+      <div class="opts">
+        <label><input type="radio" name="q2" value="a"> Retreat inward for a while</label>
+        <label><input type="radio" name="q2" value="b"> Try to fix things for everyone else too</label>
+        <label><input type="radio" name="q2" value="c"> Think it through slowly</label>
+        <label><input type="radio" name="q2" value="d"> Feel it fully, all at once</label>
+      </div>
+    </div>
+    <div class="quiz-q">
+      <p>3. People often come to you for...</p>
+      <div class="opts">
+        <label><input type="radio" name="q3" value="a"> A different perspective</label>
+        <label><input type="radio" name="q3" value="b"> Comfort and support</label>
+        <label><input type="radio" name="q3" value="c"> Honest, grounded advice</label>
+        <label><input type="radio" name="q3" value="d"> Someone who truly listens</label>
+      </div>
+    </div>
+    <div class="quiz-q">
+      <p>4. Your ideal place feels like...</p>
+      <div class="opts">
+        <label><input type="radio" name="q4" value="a"> A quiet room with soft light</label>
+        <label><input type="radio" name="q4" value="b"> A warm kitchen full of people you love</label>
+        <label><input type="radio" name="q4" value="c"> A calm garden or forest</label>
+        <label><input type="radio" name="q4" value="d"> Anywhere with the right person</label>
+      </div>
+    </div>
+    <button class="submit-btn" onclick="submitAura()">Reveal My Aura</button>
+  </div>
+
+  <footer>&#127807; grown with care &#127807;</footer>
+</div>
+
+<script>
+  const responseArea = document.getElementById('response-area');
+  const petalEmojis = ['&#127801;', '&#127802;', '&#127800;', '&#128144;'];
+
+  function spawnPetals() {
+    for (let i = 0; i < 10; i++) {
+      const p = document.createElement('div');
+      p.className = 'petal';
+      p.innerHTML = petalEmojis[Math.floor(Math.random() * petalEmojis.length)];
+      p.style.left = Math.random() * 100 + 'vw';
+      p.style.animationDuration = (8 + Math.random() * 8) + 's';
+      p.style.animationDelay = (Math.random() * 8) + 's';
+      p.style.fontSize = (14 + Math.random() * 14) + 'px';
+      document.body.appendChild(p);
+    }
+  }
+  spawnPetals();
+
+  function setResponse(text) {
+    responseArea.textContent = text;
+    responseArea.classList.remove('placeholder');
+  }
+
+  function resetPanelsOnly() {
+    document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+  }
+
+  function showPanel(name) {
+    resetPanelsOnly();
+    document.getElementById('panel-' + name).classList.add('active');
+    setResponse("Awaiting your input above...");
+  }
+
+  async function askFact() {
+    resetPanelsOnly();
+    setResponse("Blooming a thought...");
+    const res = await fetch('/fact');
+    setResponse(await res.text());
+  }
+
+  async function askQuote() {
+    resetPanelsOnly();
+    setResponse("Blooming a thought...");
+    const res = await fetch('/quote');
+    setResponse(await res.text());
+  }
+
+  async function askJoke() {
+    resetPanelsOnly();
+    setResponse("Blooming a thought...");
+    const res = await fetch('/joke');
+    setResponse(await res.text());
+  }
+
+  async function askApnapan() {
+    resetPanelsOnly();
+    setResponse("...");
+    const res = await fetch('/apnapan');
+    setResponse(await res.text());
+  }
+
+  async function askTarot() {
+    resetPanelsOnly();
+    setResponse("Drawing today's card...");
+    const res = await fetch('/tarot');
+    setResponse(await res.text());
+  }
+
+  async function askAffirmation() {
+    resetPanelsOnly();
+    setResponse("Blooming a thought...");
+    const res = await fetch('/affirmation');
+    setResponse(await res.text());
+  }
+
+  async function askRiddle() {
+    resetPanelsOnly();
+    setResponse("Thinking of one...");
+    const res = await fetch('/riddle');
+    const text = await res.text();
+    const parts = text.split('||');
+    setResponse(parts[0] + "  (answer: " + parts[1] + ")");
+  }
+
+  async function submitMood() {
+    const mood = document.getElementById('mood-select').value;
+    const formData = new FormData();
+    formData.append('mood', mood);
+    const res = await fetch('/mood', { method: 'POST', body: formData });
+    setResponse(await res.text());
+  }
+
+  async function submitMath() {
+    const num1 = document.getElementById('num1').value;
+    const num2 = document.getElementById('num2').value;
+    const op = document.getElementById('op').value;
+
+    if (num1 === "" || num2 === "") {
+      setResponse("Please provide both numbers, dear traveler.");
+      return;
+    }
+
+    const formData = new FormData();
+    formData.append('num1', num1);
+    formData.append('num2', num2);
+    formData.append('op', op);
+    const res = await fetch('/math', { method: 'POST', body: formData });
+    setResponse(await res.text());
+  }
+
+  async function submitHoroscope() {
+    const sign = document.getElementById('sign-select').value;
+    const formData = new FormData();
+    formData.append('sign', sign);
+    const res = await fetch('/horoscope', { method: 'POST', body: formData });
+    setResponse(await res.text());
+  }
+
+  async function submitDream() {
+    const text = document.getElementById('dream-text').value;
+    const formData = new FormData();
+    formData.append('dream_text', text);
+    const res = await fetch('/dream', { method: 'POST', body: formData });
+    setResponse(await res.text());
+  }
+
+  async function submitAura() {
+    const q1 = document.querySelector('input[name="q1"]:checked');
+    const q2 = document.querySelector('input[name="q2"]:checked');
+    const q3 = document.querySelector('input[name="q3"]:checked');
+    const q4 = document.querySelector('input[name="q4"]:checked');
+
+    if (!q1 || !q2 || !q3 || !q4) {
+      setResponse("Please answer all four questions first.");
+      return;
+    }
+
+    const formData = new FormData();
+    formData.append('q1', q1.value);
+    formData.append('q2', q2.value);
+    formData.append('q3', q3.value);
+    formData.append('q4', q4.value);
+    const res = await fetch('/aura', { method: 'POST', body: formData });
+    setResponse(await res.text());
+  }
+</script>
+
+</body>
+</html>
+
